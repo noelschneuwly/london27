@@ -1,0 +1,17 @@
+{
+  "name": "london-staedtetrip",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && esbuild src/main.ts --bundle --format=iife --target=es2022 --outfile=dist/app.js",
+    "watch": "esbuild src/main.ts --bundle --format=iife --target=es2022 --outfile=dist/app.js --watch"
+  },
+  "devDependencies": {
+    "@arcgis/core": "5.2",
+    "@arcgis/map-components": "5.2",
+    "@esri/calcite-components": "5.2",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

@@ -34,24 +34,36 @@
               <calcite-list-item value="place:St Pancras International" label="Ankunft St Pancras International" description="Mit dem Eurostar">
                 <span slot="content-start" class="dot" style="--dot: #16a34a"></span>
               </calcite-list-item>
-              <calcite-list-item value="route:tube" label="Transfer zum Hotel" description="Circle Line bis Mansion House">
-                <span slot="content-start" class="dot dot-line" style="--dot: #ffd329"></span>
+              <calcite-list-item value="route:arrival" label="Transfer zum Hotel" description="Piccadilly Line bis Gloucester Road">
+                <span slot="content-start" class="dot dot-line" style="--dot: #1c3f94"></span>
               </calcite-list-item>
-              <calcite-list-item value="place:The Westin London City" label="Ankommen in London" description="The Westin London City">
+              <calcite-list-item value="place:Hotel Xenia, Autograph Collection" label="Ankommen in London" description="Hotel Xenia, Kensington">
                 <span slot="content-start" class="dot" style="--dot: #0ea5e9"></span>
               </calcite-list-item>
             </calcite-list-item-group>
             <calcite-list-item-group heading="Samstag · 27. März">
+              <calcite-list-item value="route:hotel-battersea" label="Hotel → Battersea" description="District Line + Uber Boat ab Westminster">
+                <span slot="content-start" class="dot dot-line" style="--dot: #0284c7"></span>
+              </calcite-list-item>
               <calcite-list-item value="place:Battersea Power Station" label="Battersea Power Station" description="Hin mit dem Uber Boat">
                 <span slot="content-start" class="dot" style="--dot: #e0245e"></span>
+              </calcite-list-item>
+              <calcite-list-item value="route:battersea-nhm" label="Weiter zum Museum" description="Bus 211 + District Line">
+                <span slot="content-start" class="dot dot-line" style="--dot: #dc241f"></span>
               </calcite-list-item>
               <calcite-list-item value="place:Natural History Museum" label="Natural History Museum" description="South Kensington">
                 <span slot="content-start" class="dot" style="--dot: #7c3aed"></span>
               </calcite-list-item>
             </calcite-list-item-group>
             <calcite-list-item-group heading="Sonntag · 28. März (Ostern)">
+              <calcite-list-item value="route:hotel-tate" label="Hotel → Tate Modern" description="District Line bis Blackfriars">
+                <span slot="content-start" class="dot dot-line" style="--dot: #00782a"></span>
+              </calcite-list-item>
               <calcite-list-item value="place:Tate Modern" label="Tate Modern" description="Bankside">
                 <span slot="content-start" class="dot" style="--dot: #7c3aed"></span>
+              </calcite-list-item>
+              <calcite-list-item value="route:tate-bigben" label="Weiter zu Big Ben" description="Jubilee Line bis Westminster">
+                <span slot="content-start" class="dot dot-line" style="--dot: #7c868d"></span>
               </calcite-list-item>
               <calcite-list-item value="place:Big Ben" label="Big Ben" description="Westminster">
                 <span slot="content-start" class="dot" style="--dot: #e0245e"></span>
@@ -67,7 +79,7 @@
       </arcgis-map>
     </calcite-shell>
 
-    <script src="./images/credits.js"></script>
-    <script defer src="./app.js"></script>
+    <!-- Gebaut aus src/*.ts mit `npm run build` -->
+    <script defer src="./dist/app.js"></script>
   </body>
 </html>

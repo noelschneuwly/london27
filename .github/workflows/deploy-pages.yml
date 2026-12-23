@@ -25,10 +25,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build (TypeScript)
+        run: |
+          npm ci
+          npm run build
+
       - name: Collect site files
         run: |
           mkdir -p _site
-          cp -r index.html app.js styles.css images _site/
+          cp -r index.html styles.css images dist _site/
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
