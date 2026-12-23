@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>London Städtetrip, Ostern 2027</title>
+
+    <!-- ArcGIS Maps SDK for JavaScript 5.2 (Core API, Map Components, Calcite) -->
+    <script type="module" src="https://js.arcgis.com/5.2/"></script>
+
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+
+  <body class="calcite-mode-light">
+    <calcite-shell content-behind>
+      <header slot="header" class="toolbar">
+        <div class="brand">
+          <calcite-icon icon="pin-tear" scale="s"></calcite-icon>
+          <span class="title">London Städtetrip, Ostern 2027</span>
+        </div>
+        <div class="actions">
+          <calcite-action id="home-action" icon="extent" text="Alle Orte zeigen" scale="s"></calcite-action>
+          <calcite-action id="mode-action" icon="moon" text="Nachtmodus" scale="s"></calcite-action>
+          <calcite-tooltip reference-element="home-action" placement="bottom" close-on-click>Alle Orte zeigen</calcite-tooltip>
+          <calcite-tooltip id="mode-tooltip" reference-element="mode-action" placement="bottom" close-on-click>Nachtmodus</calcite-tooltip>
+        </div>
+      </header>
+
+      <aside class="program-card" aria-label="Programm">
+        <calcite-panel heading="Programm" description="Fr, 26. – So, 28. März 2027" collapsible>
+          <calcite-icon slot="header-actions-start" icon="calendar" scale="s" class="program-icon"></calcite-icon>
+          <calcite-list id="program-list" selection-mode="single-persist" selection-appearance="border" label="Programm">
+            <calcite-list-item-group heading="Freitag · 26. März">
+              <calcite-list-item value="place:St Pancras International" label="Ankunft St Pancras International" description="Mit dem Eurostar">
+                <span slot="content-start" class="dot" style="--dot: #16a34a"></span>
+              </calcite-list-item>
+              <calcite-list-item value="route:tube" label="Transfer zum Hotel" description="Circle Line bis Mansion House">
+                <span slot="content-start" class="dot dot-line" style="--dot: #ffd329"></span>
+              </calcite-list-item>
+              <calcite-list-item value="place:The Westin London City" label="Ankommen in London" description="The Westin London City">
+                <span slot="content-start" class="dot" style="--dot: #0ea5e9"></span>
+              </calcite-list-item>
+            </calcite-list-item-group>
+            <calcite-list-item-group heading="Samstag · 27. März">
+              <calcite-list-item value="place:Battersea Power Station" label="Battersea Power Station" description="Hin mit dem Uber Boat">
+                <span slot="content-start" class="dot" style="--dot: #e0245e"></span>
+              </calcite-list-item>
+              <calcite-list-item value="place:Natural History Museum" label="Natural History Museum" description="South Kensington">
+                <span slot="content-start" class="dot" style="--dot: #7c3aed"></span>
+              </calcite-list-item>
+            </calcite-list-item-group>
+            <calcite-list-item-group heading="Sonntag · 28. März (Ostern)">
+              <calcite-list-item value="place:Tate Modern" label="Tate Modern" description="Bankside">
+                <span slot="content-start" class="dot" style="--dot: #7c3aed"></span>
+              </calcite-list-item>
+              <calcite-list-item value="place:Big Ben" label="Big Ben" description="Westminster">
+                <span slot="content-start" class="dot" style="--dot: #e0245e"></span>
+              </calcite-list-item>
+            </calcite-list-item-group>
+          </calcite-list>
+        </calcite-panel>
+      </aside>
+
+      <arcgis-map basemap="gray-vector" center="-0.135, 51.501" zoom="13">
+        <arcgis-zoom slot="bottom-right"></arcgis-zoom>
+        <arcgis-popup slot="popup"></arcgis-popup>
+      </arcgis-map>
+    </calcite-shell>
+
+    <script src="./images/credits.js"></script>
+    <script defer src="./app.js"></script>
+  </body>
+</html>

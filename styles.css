@@ -1,0 +1,132 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: var(--calcite-font-family, "Avenir Next", system-ui, sans-serif);
+}
+
+arcgis-map {
+  width: 100%;
+  height: 100%;
+}
+
+/* Tiny floating glass toolbar */
+.toolbar {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 6px 0 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--calcite-color-foreground-1) 78%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid var(--calcite-color-border-3);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.14);
+  white-space: nowrap;
+  transition: background 0.3s ease;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--calcite-color-text-1);
+}
+
+.brand calcite-icon {
+  color: #e0245e;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.actions calcite-action {
+  --calcite-action-background-color: transparent;
+  --calcite-action-corner-radius: 999px;
+}
+
+@media (max-width: 420px) {
+  .title {
+    font-size: 12px;
+  }
+}
+
+
+/* Program card (left) */
+.program-card {
+  position: absolute;
+  top: 12px; /* bündig mit der Titelleiste */
+  left: 12px;
+  z-index: 10;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100% - 56px);
+  display: flex;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--calcite-color-border-3);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.16);
+}
+
+.program-card calcite-panel {
+  width: 100%;
+  --calcite-panel-background-color: color-mix(in srgb, var(--calcite-color-foreground-1) 88%, transparent);
+  --calcite-panel-header-background-color: transparent;
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+
+.program-card calcite-list {
+  --calcite-list-background-color: transparent;
+}
+
+.program-icon {
+  margin-inline-start: 12px;
+  color: #e0245e;
+}
+
+.dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 0 2px var(--calcite-color-foreground-1), 0 0 0 3px color-mix(in srgb, var(--dot) 60%, transparent);
+}
+
+.dot-line {
+  width: 16px;
+  height: 5px;
+  border-radius: 3px;
+}
+
+/* Mittlere Breiten: Titelleiste rechts neben die Programm-Karte schieben */
+@media (min-width: 601px) and (max-width: 1000px) {
+  .toolbar {
+    left: 324px;
+    transform: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .program-card {
+    top: auto;
+    bottom: 12px;
+    max-height: 45%;
+  }
+}
