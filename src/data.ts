@@ -8,7 +8,7 @@ export type LonLat = [lon: number, lat: number];
  */
 export type WeatherPlan = "good" | "bad";
 
-export type CategoryKey = "arrival" | "sight" | "museum" | "hotel" | "shopping" | "park";
+export type CategoryKey = "arrival" | "sight" | "museum" | "hotel" | "shopping" | "park" | "tea";
 
 export interface Category {
   label: string;
@@ -27,7 +27,7 @@ export interface Place {
   weather?: WeatherPlan;
 }
 
-export type StopType = "tube" | "tube-minor" | "pier";
+export type StopType = "tube" | "tube-minor";
 
 export interface Stop {
   name: string;
@@ -38,7 +38,7 @@ export interface Stop {
 }
 
 /** Verkehrsmittel eines Teilstücks, bestimmt Linienfarbe und -stil */
-export type LegKind = "piccadilly" | "district" | "jubilee" | "bus" | "boat" | "walk";
+export type LegKind = "piccadilly" | "district" | "jubilee" | "bus" | "walk";
 
 export interface Leg {
   kind: LegKind;
@@ -155,6 +155,16 @@ export const places: Place[] = [
     lon: -0.1436,
     lat: 51.5042,
   },
+  {
+    name: "Kensington Tea Room",
+    category: "tea",
+    description:
+      "Klassischer Afternoon Tea in einem viktorianischen Stadthaus: Finger-Sandwiches, Scones mit Clotted Cream, Kuchen und loser Tee. Geöffnet Do–So 12:30–16:00 Uhr (letzter Einlass 16:00), ab ca. £40 pro Person. Es gibt nur wenige Tische, daher vorher reservieren (OpenTable). Zurück zum Hotel sind es ca. 25 Min. zu Fuß. Symbolfoto.",
+    address: "42 Holland Rd, London W14 8BB",
+    image: "afternoon-tea",
+    lon: -0.208,
+    lat: 51.4984,
+  },
 ];
 
 export const categories: Record<CategoryKey, Category> = {
@@ -164,6 +174,7 @@ export const categories: Record<CategoryKey, Category> = {
   hotel: { label: "Hotel", color: "#0ea5e9" },
   shopping: { label: "Shopping", color: "#f59e0b" },
   park: { label: "Park", color: "#65a30d" },
+  tea: { label: "Afternoon Tea", color: "#92400e" },
 };
 
 function placeByName(name: string): Place {
@@ -185,12 +196,14 @@ export const stops = {
   holborn: { name: "Holborn", type: "tube-minor", lon: -0.12, lat: 51.5174 },
   coventGarden: { name: "Covent Garden", type: "tube-minor", lon: -0.1243, lat: 51.5129 },
   leicesterSq: { name: "Leicester Square", type: "tube-minor", lon: -0.1281, lat: 51.5113 },
-  piccadillyCircus: { name: "Piccadilly Circus", type: "tube-minor", lon: -0.134, lat: 51.51 },
+  piccadillyCircus: { name: "Piccadilly Circus", type: "tube", lon: -0.134, lat: 51.51 },
   greenPark: { name: "Green Park", type: "tube-minor", lon: -0.1428, lat: 51.5067 },
   hydeParkCorner: { name: "Hyde Park Corner", type: "tube-minor", lon: -0.1527, lat: 51.5027 },
   knightsbridge: { name: "Knightsbridge", type: "tube-minor", lon: -0.1606, lat: 51.5015 },
   southKensington: { name: "South Kensington", type: "tube", lon: -0.1738, lat: 51.4941 },
   gloucesterRd: { name: "Gloucester Road", type: "tube", lon: -0.1829, lat: 51.4945 },
+  earlsCourt: { name: "Earl's Court", type: "tube", lon: -0.1937, lat: 51.4918 },
+  olympia: { name: "Kensington (Olympia)", type: "tube", lon: -0.2099, lat: 51.4975 },
   sloaneSq: { name: "Sloane Square", type: "tube", lon: -0.1566, lat: 51.4924 },
   victoria: { name: "Victoria", type: "tube-minor", lon: -0.1448, lat: 51.4965 },
   stJamesPark: { name: "St James's Park", type: "tube-minor", lon: -0.1341, lat: 51.4994 },
@@ -200,19 +213,26 @@ export const stops = {
   blackfriars: { name: "Blackfriars", type: "tube", lon: -0.1037, lat: 51.5118 },
   southwark: { name: "Southwark", type: "tube", lon: -0.105, lat: 51.504 },
   waterloo: { name: "Waterloo", type: "tube-minor", lon: -0.1135, lat: 51.5036 },
-  westminsterPier: { name: "Westminster Pier", type: "pier", lon: -0.1232, lat: 51.5016, weather: "bad" },
-  batterseaPier: { name: "Battersea Power Station Pier", type: "pier", lon: -0.1432, lat: 51.4836, weather: "bad" },
 } satisfies Record<string, Stop>;
 
-// District / Circle Line: Gloucester Road → Westminster (→ Blackfriars)
-const districtToWestminster: LonLat[] = [
-  xy(stops.gloucesterRd),
+// District / Circle Line: Gloucester Road → Sloane Square (→ Blackfriars)
+const districtToSloaneSq: LonLat[] = [xy(stops.gloucesterRd), xy(stops.southKensington), xy(stops.sloaneSq)];
+
+// Piccadilly Circus → Earl's Court → Kensington (Olympia)
+const piccadillyToEarlsCourt: LonLat[] = [
+  xy(stops.piccadillyCircus),
+  xy(stops.greenPark),
+  xy(stops.hydeParkCorner),
+  xy(stops.knightsbridge),
+  [-0.1665, 51.4985],
   xy(stops.southKensington),
-  xy(stops.sloaneSq),
-  xy(stops.victoria),
-  xy(stops.stJamesPark),
-  xy(stops.westminster),
+  xy(stops.gloucesterRd),
+  xy(stops.earlsCourt),
 ];
+const earlsCourtToOlympia: LonLat[] = [xy(stops.earlsCourt), [-0.1969, 51.4896], [-0.2001, 51.4898], [-0.2043, 51.494], xy(stops.olympia)];
+
+// Haltestelle „Kensington (Olympia) Station“ der Buslinie 9
+const olympiaBusStop: LonLat = [-0.2065, 51.4964];
 
 // ---------------------------------------------------------------------------
 // Verbindungen (Reihenfolge = Programm)
@@ -253,27 +273,27 @@ export const connections: Connection[] = [
     id: "hotel-battersea",
     weather: "bad",
     name: "Hotel → Battersea Power Station",
-    modes: "🚇 Underground + ⛴️ Themse-Boot",
-    duration: "ca. 1 Std. (inkl. Fußwege)",
+    modes: "🚇 Underground + 🚌 Bus",
+    duration: "ca. 45 Min. (inkl. Fußwege)",
     description:
-      "Vom Hotel 7 Min. zu Fuß nach Gloucester Road. Mit der District oder Circle Line (Richtung Osten) fünf Stationen bis Westminster, dann zum Westminster Pier direkt bei Big Ben. Mit dem Uber Boat by Thames Clippers westwärts bis Battersea Power Station Pier (ca. 20 Min. Fahrt). Bezahlt wird kontaktlos, den Fahrplan vorher prüfen.",
-    image: "uber-boat",
+      "Vom Hotel 7 Min. zu Fuß nach Gloucester Road. Mit der District oder Circle Line (Richtung Osten) zwei Stationen bis Sloane Square. Dort in der Lower Sloane Street in den Bus 211 (Richtung Battersea Power Station) umsteigen und über die Chelsea Bridge bis zur Haltestelle Battersea Power Station fahren. Bus und Tube werden kontaktlos bezahlt.",
+    image: "bus-211",
     legs: [
-      { kind: "district", label: "District / Circle Line", path: districtToWestminster },
+      { kind: "district", label: "District / Circle Line", path: districtToSloaneSq },
       {
-        kind: "boat",
-        label: "Uber Boat",
+        kind: "bus",
+        label: "Bus 211",
         path: [
-          xy(stops.westminsterPier),
-          [-0.1224, 51.5007],
-          [-0.1234, 51.497],
-          [-0.1238, 51.4945],
-          [-0.1255, 51.4905],
-          [-0.1274, 51.4877],
-          [-0.131, 51.4858],
-          [-0.136, 51.4845],
-          [-0.1405, 51.4838],
-          xy(stops.batterseaPier),
+          xy(stops.sloaneSq),
+          [-0.1573, 51.4917],
+          [-0.1569, 51.4903],
+          [-0.155, 51.4891],
+          [-0.1527, 51.4877],
+          [-0.1503, 51.4862],
+          [-0.1493, 51.4823],
+          [-0.1488, 51.4795],
+          [-0.145, 51.4782],
+          [-0.1413, 51.4799],
         ],
       },
     ],
@@ -304,6 +324,37 @@ export const connections: Connection[] = [
       { kind: "district", label: "District / Circle Line", path: [xy(stops.sloaneSq), [-0.165, 51.4933], xy(stops.southKensington)] },
     ],
   },
+  {
+    id: "nhm-tea",
+    weather: "bad",
+    name: "Natural History Museum → Kensington Tea Room",
+    modes: "🚶 Zu Fuß + 🚌 Bus",
+    duration: "ca. 30 Min. (inkl. Fußwege)",
+    description:
+      "Vom Museum ca. 11 Min. zu Fuß nordwärts zur Royal Albert Hall. Mit dem Bus 9 (Richtung Hammersmith) über die Kensington High Street bis Kensington (Olympia) Station, dann ca. 6 Min. zu Fuß in die Holland Road.",
+    image: "bus-9",
+    legs: [
+      {
+        kind: "bus",
+        label: "Bus 9",
+        path: [[-0.1789, 51.5016], [-0.182, 51.5014], [-0.1877, 51.5024], [-0.1906, 51.5021], olympiaBusStop],
+      },
+    ],
+  },
+  {
+    id: "tea-regent",
+    weather: "bad",
+    name: "Kensington Tea Room → Regent Street",
+    modes: "🚇 Underground",
+    duration: "ca. 45 Min. (inkl. Fußwege)",
+    description:
+      "Ca. 7 Min. zu Fuß zur Station Kensington (Olympia). Mit der District Line (grün) eine Station bis Earl's Court, dort in die Piccadilly Line (dunkelblau, Richtung Cockfosters) umsteigen und sechs Stationen bis Piccadilly Circus fahren. Dort beginnt die Regent Street.",
+    image: "tube",
+    legs: [
+      { kind: "district", label: "District Line", path: [...earlsCourtToOlympia].reverse() },
+      { kind: "piccadilly", label: "Piccadilly Line", path: [...piccadillyToEarlsCourt].reverse() },
+    ],
+  },
   // Samstag, schönes Wetter
   {
     id: "hotel-hydepark",
@@ -312,7 +363,7 @@ export const connections: Connection[] = [
     modes: "🚶 Zu Fuß",
     duration: "ca. 30 Min.",
     description:
-      "Vom Hotel auf der Cromwell Road ostwärts bis Queen's Gate und dort nordwärts zu den Kensington Gardens. Am Albert Memorial vorbei und am Südufer des Serpentine entlang in den Hyde Park.",
+      "Vom Hotel auf der Cromwell Road ostwärts bis Queen's Gate und dort nordwärts zu den Kensington Gardens. Am Albert Memorial vorbei und am Südufer des Serpentine entlang in den Hyde Park. Mit der Tube geht es auch: Piccadilly Line von Gloucester Road drei Stationen bis Hyde Park Corner (ca. 25 Min.).",
     image: "hyde-park",
     legs: [
       {
@@ -357,6 +408,44 @@ export const connections: Connection[] = [
       },
     ],
   },
+  {
+    id: "greenpark-regent",
+    weather: "good",
+    name: "Green Park → Regent Street",
+    modes: "🚶 Zu Fuß",
+    duration: "ca. 20 Min.",
+    description:
+      "Durch den Green Park hinauf zur Piccadilly und auf ihr ostwärts, vorbei am Ritz, bis zum Piccadilly Circus. Dort beginnt die geschwungene Regent Street.",
+    image: "regent-street",
+    legs: [
+      {
+        kind: "walk",
+        label: "Zu Fuß",
+        path: [
+          xy(placeByName("Green Park")),
+          [-0.1445, 51.5058],
+          [-0.1376, 51.5089],
+          [-0.1369, 51.5099],
+          [-0.1379, 51.5102],
+          xy(placeByName("Regent Street")),
+        ],
+      },
+    ],
+  },
+  {
+    id: "regent-tea",
+    weather: "good",
+    name: "Regent Street → Kensington Tea Room",
+    modes: "🚇 Underground",
+    duration: "ca. 40 Min. (inkl. Fußwege)",
+    description:
+      "Zurück zum Piccadilly Circus. Mit der Piccadilly Line (dunkelblau, Richtung Heathrow / Uxbridge) sechs Stationen bis Earl's Court, dort in die District Line (grün) umsteigen und eine Station bis Kensington (Olympia) fahren. Dann ca. 7 Min. zu Fuß in die Holland Road. Spätestens um 15:15 Uhr losfahren, letzter Einlass ist um 16:00 Uhr.",
+    image: "tube",
+    legs: [
+      { kind: "piccadilly", label: "Piccadilly Line", path: piccadillyToEarlsCourt },
+      { kind: "district", label: "District Line", path: earlsCourtToOlympia },
+    ],
+  },
   // Sonntag
   {
     id: "hotel-tate",
@@ -370,7 +459,15 @@ export const connections: Connection[] = [
       {
         kind: "district",
         label: "District / Circle Line",
-        path: [...districtToWestminster, xy(stops.embankment), xy(stops.temple), xy(stops.blackfriars)],
+        path: [
+          ...districtToSloaneSq,
+          xy(stops.victoria),
+          xy(stops.stJamesPark),
+          xy(stops.westminster),
+          xy(stops.embankment),
+          xy(stops.temple),
+          xy(stops.blackfriars),
+        ],
       },
     ],
   },
@@ -395,17 +492,23 @@ export const walks: Walk[] = (
     [[xy(placeByName("St Pancras International")), xy(stops.kingsCross)]],
     // Gloucester Road <-> Hotel (Cromwell Road)
     [[xy(stops.gloucesterRd), [-0.1832, 51.4951], [-0.1866, 51.4951], xy(hotel)]],
-    // Westminster -> Westminster Pier
-    [[xy(stops.westminster), [-0.124, 51.5013], xy(stops.westminsterPier)], "bad"],
-    // Battersea Power Station Pier -> Battersea Power Station
-    [[xy(stops.batterseaPier), xy(placeByName("Battersea Power Station"))], "bad"],
+    // Bushaltestelle -> Battersea Power Station
+    [[[-0.1413, 51.4799], [-0.1425, 51.4806], xy(placeByName("Battersea Power Station"))], "bad"],
     // South Kensington -> Natural History Museum (Fußgängertunnel)
     [[xy(stops.southKensington), [-0.1745, 51.4955], [-0.1752, 51.4965], xy(placeByName("Natural History Museum"))], "bad"],
     // Blackfriars -> Blackfriars Bridge -> Tate Modern
     [[xy(stops.blackfriars), [-0.1043, 51.5095], [-0.1047, 51.5082], [-0.102, 51.5078], xy(placeByName("Tate Modern"))]],
     // Tate Modern -> Southwark
     [[xy(placeByName("Tate Modern")), [-0.1003, 51.5062], [-0.1035, 51.505], xy(stops.southwark)]],
+    // Piccadilly Circus -> Regent Street
+    [[xy(stops.piccadillyCircus), [-0.1369, 51.5099], [-0.1379, 51.5102], xy(placeByName("Regent Street"))]],
     // Westminster -> Big Ben
     [[xy(stops.westminster), xy(placeByName("Big Ben"))]],
+    // Natural History Museum -> Royal Albert Hall (Bus 9)
+    [[xy(placeByName("Natural History Museum")), [-0.1792, 51.4969], [-0.1801, 51.5014], [-0.1789, 51.5016]], "bad"],
+    // Bus 9 -> Kensington Tea Room
+    [[olympiaBusStop, [-0.2061, 51.4968], xy(placeByName("Kensington Tea Room"))], "bad"],
+    // Kensington (Olympia) <-> Kensington Tea Room
+    [[xy(stops.olympia), [-0.2087, 51.4976], [-0.2076, 51.498], xy(placeByName("Kensington Tea Room"))]],
   ] satisfies [LonLat[], WeatherPlan?][]
 ).map(([path, weather]) => ({ path, weather }));

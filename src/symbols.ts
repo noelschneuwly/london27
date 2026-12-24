@@ -68,7 +68,6 @@ export const legColors: Record<LegKind, string> = {
   district: "#00782a",
   jubilee: "#7c868d",
   bus: "#dc241f",
-  boat: "#0284c7",
   walk: "#4d7c0f",
 };
 
@@ -77,7 +76,6 @@ const legLabels: Record<LegKind, string> = {
   district: "District / Circle Line",
   jubilee: "Jubilee Line",
   bus: "Bus",
-  boat: "Uber Boat",
   walk: "Zu Fuß",
 };
 
@@ -92,7 +90,6 @@ export function routesRenderer(dark: boolean): UniqueValueRenderer {
       { value: "district", label: legLabels.district, symbol: line("district") },
       { value: "jubilee", label: legLabels.jubilee, symbol: line("jubilee") },
       { value: "bus", label: legLabels.bus, symbol: line("bus") },
-      { value: "boat", label: legLabels.boat, symbol: cimLine(stroke(rgba(legColors.boat), 3.5, [5, 3]), stroke(casing, 7)) },
       { value: "walk", label: legLabels.walk, symbol: cimLine(stroke(rgba(legColors.walk), 3.5, [1, 2.5]), stroke(casing, 7)) },
     ],
   };
@@ -114,7 +111,6 @@ export function stopsRenderer(dark: boolean): UniqueValueRenderer {
     uniqueValueInfos: [
       { value: "tube", symbol: { type: "simple-marker", size: 11, color: fill, outline: { color: ring, width: 2.5 } } },
       { value: "tube-minor", symbol: { type: "simple-marker", size: 6, color: "#ffffff", outline: { color: "#3a3a3a", width: 1.5 } } },
-      { value: "pier", symbol: { type: "simple-marker", size: 11, color: fill, outline: { color: "#0284c7", width: 2.5 } } },
     ],
   };
 }

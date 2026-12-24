@@ -91,14 +91,6 @@ export const credits: Record<string, Credit> = {
     license: "CC BY-SA 2.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0",
   },
-  "uber-boat": {
-    file: "uber-boat.jpg",
-    title: "File:Storm Clipper (ship) - London, England 2023-10-27.jpg",
-    page: "https://commons.wikimedia.org/wiki/File:Storm_Clipper_(ship)_-_London,_England_2023-10-27.jpg",
-    author: "Ryan Hodnett",
-    license: "CC BY-SA 4.0",
-    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
-  },
   "bus-211": {
     file: "bus-211.jpg",
     title: "File:Transport UK London - LT168 - Route 211 - cropped.jpg",
@@ -106,5 +98,21 @@ export const credits: Record<string, Credit> = {
     author: "Aubrey",
     license: "CC BY 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by/4.0",
+  },
+  "bus-9": {
+    file: "bus-9.jpg",
+    title: "File:METL LT104 R9.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:METL_LT104_R9.jpg",
+    author: "TL9027",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+  },
+  "afternoon-tea": {
+    file: "afternoon-tea.jpg",
+    title: "File:London-Liberty-Afternoon tea (2).jpg",
+    page: "https://commons.wikimedia.org/wiki/File:London-Liberty-Afternoon_tea_(2).jpg",
+    author: "Ji-Elle",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
   },
 };

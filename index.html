@@ -69,11 +69,20 @@
               <calcite-list-item data-weather="good" value="place:Green Park" label="Green Park" description="Beim Buckingham Palace">
                 <span slot="content-start" class="dot" style="--dot: #65a30d"></span>
               </calcite-list-item>
-              <!-- Schlechtes Wetter: Battersea + Museum -->
-              <calcite-list-item data-weather="bad" value="route:hotel-battersea" label="Hotel → Battersea" description="District Line + Uber Boat ab Westminster">
-                <span slot="content-start" class="dot dot-line" style="--dot: #0284c7"></span>
+              <calcite-list-item data-weather="good" value="route:greenpark-regent" label="Weiter zur Regent Street" description="Zu Fuß über Piccadilly">
+                <span slot="content-start" class="dot dot-line" style="--dot: #4d7c0f"></span>
               </calcite-list-item>
-              <calcite-list-item data-weather="bad" value="place:Battersea Power Station" label="Battersea Power Station" description="Hin mit dem Uber Boat">
+              <calcite-list-item data-weather="good" value="place:Regent Street" label="Regent Street" description="Shopping zwischen Piccadilly und Oxford Circus">
+                <span slot="content-start" class="dot" style="--dot: #f59e0b"></span>
+              </calcite-list-item>
+              <calcite-list-item data-weather="good" value="route:regent-tea" label="Weiter zum Afternoon Tea" description="Piccadilly Line + District Line">
+                <span slot="content-start" class="dot dot-line" style="--dot: #1c3f94"></span>
+              </calcite-list-item>
+              <!-- Schlechtes Wetter: Battersea + Museum -->
+              <calcite-list-item data-weather="bad" value="route:hotel-battersea" label="Hotel → Battersea" description="District Line + Bus 211 ab Sloane Square">
+                <span slot="content-start" class="dot dot-line" style="--dot: #dc241f"></span>
+              </calcite-list-item>
+              <calcite-list-item data-weather="bad" value="place:Battersea Power Station" label="Battersea Power Station" description="Shops, Restaurants und Lift 109">
                 <span slot="content-start" class="dot" style="--dot: #e0245e"></span>
               </calcite-list-item>
               <calcite-list-item data-weather="bad" value="route:battersea-nhm" label="Weiter zum Museum" description="Bus 211 + District Line">
@@ -81,6 +90,20 @@
               </calcite-list-item>
               <calcite-list-item data-weather="bad" value="place:Natural History Museum" label="Natural History Museum" description="South Kensington">
                 <span slot="content-start" class="dot" style="--dot: #7c3aed"></span>
+              </calcite-list-item>
+              <calcite-list-item data-weather="bad" value="route:nhm-tea" label="Weiter zum Afternoon Tea" description="Bus 9 ab Royal Albert Hall">
+                <span slot="content-start" class="dot dot-line" style="--dot: #dc241f"></span>
+              </calcite-list-item>
+              <!-- Bei jedem Wetter -->
+              <calcite-list-item value="place:Kensington Tea Room" label="Kensington Tea Room" description="Afternoon Tea, bitte reservieren">
+                <span slot="content-start" class="dot" style="--dot: #92400e"></span>
+              </calcite-list-item>
+              <!-- Bei Regen Shopping nach dem Tee, damit der letzte Einlass (16 Uhr) reicht -->
+              <calcite-list-item data-weather="bad" value="route:tea-regent" label="Weiter zur Regent Street" description="District Line + Piccadilly Line">
+                <span slot="content-start" class="dot dot-line" style="--dot: #1c3f94"></span>
+              </calcite-list-item>
+              <calcite-list-item data-weather="bad" value="place:Regent Street" label="Regent Street" description="Shopping zwischen Piccadilly und Oxford Circus">
+                <span slot="content-start" class="dot" style="--dot: #f59e0b"></span>
               </calcite-list-item>
             </calcite-list-item-group>
             <calcite-list-item-group heading="Sonntag · 28. März (Ostern)">
