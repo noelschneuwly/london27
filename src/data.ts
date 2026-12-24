@@ -2,6 +2,12 @@
 
 export type LonLat = [lon: number, lat: number];
 
+/**
+ * Wetterplan für Samstag: „good“ = Parks, „bad“ = Battersea + Museum.
+ * Elemente ohne Wetterangabe gehören zu beiden Plänen.
+ */
+export type WeatherPlan = "good" | "bad";
+
 export type CategoryKey = "arrival" | "sight" | "museum" | "hotel" | "shopping" | "park";
 
 export interface Category {
@@ -18,6 +24,7 @@ export interface Place {
   image: string;
   lon: number;
   lat: number;
+  weather?: WeatherPlan;
 }
 
 export type StopType = "tube" | "tube-minor" | "pier";
@@ -27,10 +34,11 @@ export interface Stop {
   type: StopType;
   lon: number;
   lat: number;
+  weather?: WeatherPlan;
 }
 
 /** Verkehrsmittel eines Teilstücks, bestimmt Linienfarbe und -stil */
-export type LegKind = "piccadilly" | "district" | "jubilee" | "bus" | "boat";
+export type LegKind = "piccadilly" | "district" | "jubilee" | "bus" | "boat" | "walk";
 
 export interface Leg {
   kind: LegKind;
@@ -49,6 +57,13 @@ export interface Connection {
   description: string;
   image: string;
   legs: Leg[];
+  weather?: WeatherPlan;
+}
+
+/** Fußweg zu oder von einer Haltestelle */
+export interface Walk {
+  path: LonLat[];
+  weather?: WeatherPlan;
 }
 
 // ---------------------------------------------------------------------------
@@ -91,6 +106,7 @@ export const places: Place[] = [
     image: "battersea",
     lon: -0.1445,
     lat: 51.4816,
+    weather: "bad",
   },
   {
     name: "Regent Street",
@@ -118,6 +134,7 @@ export const places: Place[] = [
     image: "natural-history-museum",
     lon: -0.1764,
     lat: 51.4967,
+    weather: "bad",
   },
   {
     name: "Hyde Park",
@@ -183,8 +200,8 @@ export const stops = {
   blackfriars: { name: "Blackfriars", type: "tube", lon: -0.1037, lat: 51.5118 },
   southwark: { name: "Southwark", type: "tube", lon: -0.105, lat: 51.504 },
   waterloo: { name: "Waterloo", type: "tube-minor", lon: -0.1135, lat: 51.5036 },
-  westminsterPier: { name: "Westminster Pier", type: "pier", lon: -0.1232, lat: 51.5016 },
-  batterseaPier: { name: "Battersea Power Station Pier", type: "pier", lon: -0.1432, lat: 51.4836 },
+  westminsterPier: { name: "Westminster Pier", type: "pier", lon: -0.1232, lat: 51.5016, weather: "bad" },
+  batterseaPier: { name: "Battersea Power Station Pier", type: "pier", lon: -0.1432, lat: 51.4836, weather: "bad" },
 } satisfies Record<string, Stop>;
 
 // District / Circle Line: Gloucester Road → Westminster (→ Blackfriars)
@@ -231,9 +248,10 @@ export const connections: Connection[] = [
       },
     ],
   },
-  // Samstag
+  // Samstag, schlechtes Wetter
   {
     id: "hotel-battersea",
+    weather: "bad",
     name: "Hotel → Battersea Power Station",
     modes: "🚇 Underground + ⛴️ Themse-Boot",
     duration: "ca. 1 Std. (inkl. Fußwege)",
@@ -262,6 +280,7 @@ export const connections: Connection[] = [
   },
   {
     id: "battersea-nhm",
+    weather: "bad",
     name: "Battersea Power Station → Natural History Museum",
     modes: "🚌 Bus + 🚇 Underground",
     duration: "ca. 35 Min. (inkl. Fußwege)",
@@ -283,6 +302,59 @@ export const connections: Connection[] = [
         ],
       },
       { kind: "district", label: "District / Circle Line", path: [xy(stops.sloaneSq), [-0.165, 51.4933], xy(stops.southKensington)] },
+    ],
+  },
+  // Samstag, schönes Wetter
+  {
+    id: "hotel-hydepark",
+    weather: "good",
+    name: "Hotel → Hyde Park",
+    modes: "🚶 Zu Fuß",
+    duration: "ca. 30 Min.",
+    description:
+      "Vom Hotel auf der Cromwell Road ostwärts bis Queen's Gate und dort nordwärts zu den Kensington Gardens. Am Albert Memorial vorbei und am Südufer des Serpentine entlang in den Hyde Park.",
+    image: "hyde-park",
+    legs: [
+      {
+        kind: "walk",
+        label: "Zu Fuß",
+        path: [
+          xy(hotel),
+          [-0.1866, 51.4951],
+          [-0.1795, 51.4953],
+          [-0.1797, 51.4985],
+          [-0.1799, 51.5017],
+          [-0.1777, 51.5024],
+          [-0.172, 51.504],
+          [-0.168, 51.5055],
+          xy(placeByName("Hyde Park")),
+        ],
+      },
+    ],
+  },
+  {
+    id: "hydepark-greenpark",
+    weather: "good",
+    name: "Hyde Park → Green Park",
+    modes: "🚶 Zu Fuß",
+    duration: "ca. 20 Min.",
+    description:
+      "Am Serpentine entlang und über die Rotten Row bis Hyde Park Corner. Durch den Wellington Arch hinüber in den Green Park, mit Blick auf den Buckingham Palace.",
+    image: "green-park",
+    legs: [
+      {
+        kind: "walk",
+        label: "Zu Fuß",
+        path: [
+          xy(placeByName("Hyde Park")),
+          [-0.1595, 51.5048],
+          [-0.1555, 51.5032],
+          [-0.1527, 51.5027],
+          [-0.1506, 51.5025],
+          [-0.1475, 51.5033],
+          xy(placeByName("Green Park")),
+        ],
+      },
     ],
   },
   // Sonntag
@@ -317,21 +389,23 @@ export const connections: Connection[] = [
 // ---------------------------------------------------------------------------
 // Fußwege zu und von den Haltestellen
 // ---------------------------------------------------------------------------
-export const walks: LonLat[][] = [
-  // St Pancras -> Piccadilly-Line-Gleise
-  [xy(placeByName("St Pancras International")), xy(stops.kingsCross)],
-  // Gloucester Road <-> Hotel (Cromwell Road)
-  [xy(stops.gloucesterRd), [-0.1832, 51.4951], [-0.1866, 51.4951], xy(hotel)],
-  // Westminster -> Westminster Pier
-  [xy(stops.westminster), [-0.124, 51.5013], xy(stops.westminsterPier)],
-  // Battersea Power Station Pier -> Battersea Power Station
-  [xy(stops.batterseaPier), xy(placeByName("Battersea Power Station"))],
-  // South Kensington -> Natural History Museum (Fußgängertunnel)
-  [xy(stops.southKensington), [-0.1745, 51.4955], [-0.1752, 51.4965], xy(placeByName("Natural History Museum"))],
-  // Blackfriars -> Blackfriars Bridge -> Tate Modern
-  [xy(stops.blackfriars), [-0.1043, 51.5095], [-0.1047, 51.5082], [-0.102, 51.5078], xy(placeByName("Tate Modern"))],
-  // Tate Modern -> Southwark
-  [xy(placeByName("Tate Modern")), [-0.1003, 51.5062], [-0.1035, 51.505], xy(stops.southwark)],
-  // Westminster -> Big Ben
-  [xy(stops.westminster), xy(placeByName("Big Ben"))],
-];
+export const walks: Walk[] = (
+  [
+    // St Pancras -> Piccadilly-Line-Gleise
+    [[xy(placeByName("St Pancras International")), xy(stops.kingsCross)]],
+    // Gloucester Road <-> Hotel (Cromwell Road)
+    [[xy(stops.gloucesterRd), [-0.1832, 51.4951], [-0.1866, 51.4951], xy(hotel)]],
+    // Westminster -> Westminster Pier
+    [[xy(stops.westminster), [-0.124, 51.5013], xy(stops.westminsterPier)], "bad"],
+    // Battersea Power Station Pier -> Battersea Power Station
+    [[xy(stops.batterseaPier), xy(placeByName("Battersea Power Station"))], "bad"],
+    // South Kensington -> Natural History Museum (Fußgängertunnel)
+    [[xy(stops.southKensington), [-0.1745, 51.4955], [-0.1752, 51.4965], xy(placeByName("Natural History Museum"))], "bad"],
+    // Blackfriars -> Blackfriars Bridge -> Tate Modern
+    [[xy(stops.blackfriars), [-0.1043, 51.5095], [-0.1047, 51.5082], [-0.102, 51.5078], xy(placeByName("Tate Modern"))]],
+    // Tate Modern -> Southwark
+    [[xy(placeByName("Tate Modern")), [-0.1003, 51.5062], [-0.1035, 51.505], xy(stops.southwark)]],
+    // Westminster -> Big Ben
+    [[xy(stops.westminster), xy(placeByName("Big Ben"))]],
+  ] satisfies [LonLat[], WeatherPlan?][]
+).map(([path, weather]) => ({ path, weather }));

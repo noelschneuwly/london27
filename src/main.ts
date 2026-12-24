@@ -6,8 +6,9 @@ import type Graphic from "@arcgis/core/Graphic.js";
 import type Extent from "@arcgis/core/geometry/Extent.js";
 import type FeatureLayerType from "@arcgis/core/layers/FeatureLayer.js";
 import type { ResourceHandle } from "@arcgis/core/core/Handles.js";
-import { categories, connections, places, stops, walks } from "./data";
+import { categories, connections, places, stops, walks, type Stop, type WeatherPlan } from "./data";
 import { placeContent, routeContent } from "./popup";
+import { describe, fetchForecast, forecastAvailableFrom, planFor, type Forecast } from "./weather";
 import {
   placesLabels,
   placesRenderer,
@@ -17,6 +18,10 @@ import {
   stopsRenderer,
   walksRenderer,
 } from "./symbols";
+
+/** Feld „weather“: „all“ für Elemente, die zu beiden Wetterplänen gehören */
+const WEATHER_FIELD = { name: "weather", type: "string" } as const;
+const weatherOf = (item: { weather?: WeatherPlan }): string => item.weather ?? "all";
 
 function required<T>(value: T | null | undefined, what: string): T {
   if (value == null) throw new Error(`${what} fehlt`);
@@ -43,7 +48,7 @@ async function main(): Promise<void> {
       (p, i) =>
         new GraphicClass({
           geometry: new Point({ longitude: p.lon, latitude: p.lat }),
-          attributes: { OBJECTID: i + 1, ...p, categoryLabel: categories[p.category].label },
+          attributes: { OBJECTID: i + 1, ...p, categoryLabel: categories[p.category].label, weather: weatherOf(p) },
         }),
     ),
     objectIdField: "OBJECTID",
@@ -57,6 +62,7 @@ async function main(): Promise<void> {
       { name: "description", type: "string", alias: "Beschreibung" },
       { name: "address", type: "string", alias: "Adresse" },
       { name: "image", type: "string" },
+      WEATHER_FIELD,
     ],
     outFields: ["*"],
     renderer: placesRenderer,
@@ -81,6 +87,7 @@ async function main(): Promise<void> {
             duration: c.duration,
             description: c.description,
             image: c.image,
+            weather: weatherOf(c),
           },
         }),
     ),
@@ -97,6 +104,7 @@ async function main(): Promise<void> {
       { name: "duration", type: "string", alias: "Dauer" },
       { name: "description", type: "string", alias: "Beschreibung" },
       { name: "image", type: "string" },
+      WEATHER_FIELD,
     ],
     outFields: ["*"],
     popupTemplate: { title: "{name}", outFields: ["*"], content: routeContent },
@@ -105,21 +113,24 @@ async function main(): Promise<void> {
   const walksLayer = new FeatureLayer({
     title: "Fußwege",
     source: walks.map(
-      (path, i) =>
-        new GraphicClass({ geometry: new Polyline({ paths: [path], spatialReference: { wkid: 4326 } }), attributes: { OBJECTID: i + 1 } }),
+      (w, i) =>
+        new GraphicClass({
+          geometry: new Polyline({ paths: [w.path], spatialReference: { wkid: 4326 } }),
+          attributes: { OBJECTID: i + 1, weather: weatherOf(w) },
+        }),
     ),
     objectIdField: "OBJECTID",
     geometryType: "polyline",
     spatialReference: { wkid: 4326 },
-    fields: [{ name: "OBJECTID", type: "oid" }],
+    fields: [{ name: "OBJECTID", type: "oid" }, WEATHER_FIELD],
     popupEnabled: false,
   });
 
   const stopsLayer = new FeatureLayer({
     title: "Haltestellen",
-    source: Object.values(stops).map(
+    source: Object.values<Stop>(stops).map(
       (s, i) =>
-        new GraphicClass({ geometry: new Point({ longitude: s.lon, latitude: s.lat }), attributes: { OBJECTID: i + 1, name: s.name, type: s.type } }),
+        new GraphicClass({ geometry: new Point({ longitude: s.lon, latitude: s.lat }), attributes: { OBJECTID: i + 1, name: s.name, type: s.type, weather: weatherOf(s) } }),
     ),
     objectIdField: "OBJECTID",
     geometryType: "point",
@@ -128,6 +139,7 @@ async function main(): Promise<void> {
       { name: "OBJECTID", type: "oid" },
       { name: "name", type: "string", alias: "Name" },
       { name: "type", type: "string" },
+      WEATHER_FIELD,
     ],
     popupEnabled: false,
   });
@@ -144,18 +156,44 @@ async function main(): Promise<void> {
   popup.dockEnabled = true;
   popup.dockOptions = { position: "top-right", breakpoint: false, buttonEnabled: false };
 
+  // Ohne Einrasten auf ganze Zoomstufen passt goTo(extent) genau; sonst springt die Karte
+  // auf schmalen Bildschirmen oft eine ganze Stufe (Faktor 2) zu weit hinaus
+  viewElement.view.constraints.snapToZoom = false;
+
   // -------------------------------------------------------------------------
   // Padding: Karte rechnet mit dem freien Bereich neben Programm-Karte und Popup
   // -------------------------------------------------------------------------
   const card = required(document.querySelector<HTMLElement>(".program-card"), ".program-card");
+  const panel = required(card.querySelector("calcite-panel"), "calcite-panel");
   const POPUP_WIDTH = 480;
+  const MIN_FREE_WIDTH = 240;
+  const POPUP_SHARE_NARROW = 0.5; // Anteil der Kartenhöhe für das Popup auf schmalen Bildschirmen
   const isWide = () => window.innerWidth > 600;
 
   function updatePadding(popupOpen = popup.open): void {
-    viewElement.view.padding = isWide()
-      ? { top: 56, left: card.offsetWidth + 24, right: popupOpen ? POPUP_WIDTH : 0, bottom: 0 }
-      : { top: 56, left: 0, right: 0, bottom: popupOpen ? 0 : card.offsetHeight + 24 };
+    const view = viewElement.view;
+    if (isWide()) {
+      let left = card.offsetWidth + 24;
+      const right = popupOpen ? Math.min(POPUP_WIDTH, view.width - MIN_FREE_WIDTH) : 0;
+      // z. B. Smartphone quer: Karte darf unter die Programm-Karte, statt winzig zu werden
+      if (view.width - left - right < MIN_FREE_WIDTH) left = 0;
+      view.padding = { top: 56, left, right, bottom: 0 };
+    } else {
+      // Schmal: Popup auf die obere Hälfte begrenzen, Programm-Karte liegt (eingeklappt) unten
+      const popupBottom = Math.round(view.height * POPUP_SHARE_NARROW);
+      popup.style.setProperty("--arcgis-layout-overlay-space-top", "44px");
+      popup.style.setProperty("--arcgis-layout-overlay-space-bottom", `${view.height - popupBottom}px`);
+      view.padding = { top: popupOpen ? popupBottom : 56, left: 0, right: 0, bottom: card.offsetHeight + 24 };
+    }
   }
+
+  /** Auf schmalen Bildschirmen die Programm-Karte einklappen, solange ein Popup offen ist */
+  async function setCardCollapsed(collapsed: boolean): Promise<void> {
+    if (isWide() || panel.collapsed === collapsed) return;
+    panel.collapsed = collapsed;
+    await new Promise((resolve) => requestAnimationFrame(resolve)); // neue Höhe abwarten
+  }
+
   updatePadding(false);
   new ResizeObserver(() => updatePadding()).observe(card);
 
@@ -219,7 +257,9 @@ async function main(): Promise<void> {
     const [first, ...rest] = features.map((f) => f.geometry?.extent).filter((e): e is Extent => e != null);
     const extent = first ? rest.reduce((all, e) => all.union(e), first.clone()) : null;
 
-    updatePadding(true); // Platz für das Popup rechts freihalten
+    await setCardCollapsed(true);
+    if (controller.signal.aborted) return;
+    updatePadding(true); // Platz für das Popup freihalten
     try {
       await viewElement.goTo(extent ? extent.expand(1.25) : { target: geometry, zoom: 15 }, {
         duration: 1100,
@@ -243,7 +283,10 @@ async function main(): Promise<void> {
   // Auswahl in der Karte ↔ Liste synchron halten
   popup.addEventListener("arcgisPropertyChange", (event) => {
     const { name } = event.detail;
-    if (name === "open") updatePadding();
+    if (name === "open") {
+      if (!popup.open) setCardCollapsed(false);
+      updatePadding();
+    }
     if (name === "selectedFeature" || name === "open") {
       const graphic = popup.open ? popup.selectedFeature : null;
       const key = graphic ? featureKey(graphic.layer, graphic.attributes) : null;
@@ -251,6 +294,80 @@ async function main(): Promise<void> {
       highlightConnection(graphic);
     }
   });
+
+  // -------------------------------------------------------------------------
+  // Wetter: Samstag mit Parks (Sonne) oder Battersea + Museum (Regen)
+  // -------------------------------------------------------------------------
+  const weatherWidget = required(document.querySelector<HTMLElement>(".weather"), ".weather");
+  const weatherIcon = required(document.querySelector<HTMLCalciteIconElement>("#weather-icon"), "#weather-icon");
+  const weatherDetail = required(document.querySelector("#weather-detail"), "#weather-detail");
+  const planControl = required(document.querySelector<HTMLCalciteSegmentedControlElement>("#weather-plan"), "#weather-plan");
+  const saturday = required(document.querySelector<HTMLCalciteListItemGroupElement>("#saturday"), "#saturday");
+
+  type PlanChoice = WeatherPlan | "auto";
+  let choice: PlanChoice = (localStorage.getItem("london-weather-plan") as PlanChoice | null) ?? "auto";
+  let forecast: Forecast | null = null;
+  let activePlan: WeatherPlan | null = null;
+
+  /** Ohne Prognose gilt der ursprüngliche Plan (Battersea + Museum) */
+  const autoPlan = (): WeatherPlan => (forecast?.day ? planFor(forecast.day) : "bad");
+
+  function applyPlan(): void {
+    const plan = choice === "auto" ? autoPlan() : choice;
+    weatherWidget.dataset.plan = plan;
+    saturday.heading = `Samstag · 27. März · ${plan === "good" ? "Parks" : "Battersea & Museum"}`;
+    if (plan === activePlan) return;
+    activePlan = plan;
+
+    const where = `weather IN ('all', '${plan}')`;
+    for (const layer of [placesLayer, routesLayer, walksLayer, stopsLayer]) layer.definitionExpression = where;
+    for (const item of programItems) {
+      const weather = (item as HTMLElement).dataset.weather;
+      item.hidden = weather != null && weather !== plan;
+    }
+    // Popup eines ausgeblendeten Elements schließen
+    const shown = popup.open ? popup.selectedFeature : null;
+    const weather = shown?.attributes?.weather;
+    if (weather && weather !== "all" && weather !== plan) popup.open = false;
+  }
+
+  function renderWeather(error = false): void {
+    const day = forecast?.day;
+    if (day) {
+      const { text, icon } = describe(day.code);
+      const rain = day.rainChance != null ? ` · Regen ${day.rainChance} %` : "";
+      weatherIcon.icon = icon;
+      weatherDetail.textContent = `${text}, ${Math.round(day.tMin)}–${Math.round(day.tMax)} °C${rain}. Empfehlung: ${planFor(day) === "good" ? "Parks" : "Battersea & Museum"}.`;
+    } else if (forecast) {
+      const { text, icon } = describe(forecast.current.code);
+      const from = forecastAvailableFrom().toLocaleDateString("de-CH", { day: "numeric", month: "long" });
+      weatherIcon.icon = icon;
+      weatherDetail.textContent = `Prognose ab ${from}. Heute in London: ${text}, ${Math.round(forecast.current.temp)} °C.`;
+    } else {
+      weatherIcon.icon = "cloudy";
+      weatherDetail.textContent = error ? "Wetter gerade nicht verfügbar. Plan bitte selbst wählen." : "Prognose wird geladen …";
+    }
+  }
+
+  for (const item of planControl.querySelectorAll("calcite-segmented-control-item")) item.checked = item.value === choice;
+  planControl.addEventListener("calciteSegmentedControlChange", () => {
+    choice = planControl.value as PlanChoice;
+    localStorage.setItem("london-weather-plan", choice);
+    applyPlan();
+  });
+
+  renderWeather();
+  applyPlan();
+  fetchForecast()
+    .then((result) => {
+      forecast = result;
+      renderWeather();
+      applyPlan();
+    })
+    .catch((error) => {
+      console.warn("Wetter konnte nicht geladen werden", error);
+      renderWeather(true);
+    });
 
   // -------------------------------------------------------------------------
   // Tag- / Nachtmodus
