@@ -6,6 +6,7 @@ import type Graphic from "@arcgis/core/Graphic.js";
 import type Extent from "@arcgis/core/geometry/Extent.js";
 import type FeatureLayerType from "@arcgis/core/layers/FeatureLayer.js";
 import type { ResourceHandle } from "@arcgis/core/core/Handles.js";
+import { isTube, mindTheGap, unlockAudio } from "./announcement";
 import { categories, connections, places, stops, walks, type Stop, type WeatherPlan } from "./data";
 import { placeContent, routeContent } from "./popup";
 import { describe, fetchForecast, forecastAvailableFrom, planFor, type Forecast } from "./weather";
@@ -275,9 +276,24 @@ async function main(): Promise<void> {
     });
   }
 
+  // Programmpunkte mit mindestens einem Tube-Teilstück
+  const tubeRoutes = new Set(connections.filter((c) => c.legs.some((l) => isTube(l.kind))).map((c) => `route:${c.id}`));
+  unlockAudio();
+
   programList.addEventListener("calciteListItemSelect", (event) => {
     const item = (event.target as HTMLElement).closest("calcite-list-item");
-    if (item?.value) focusFeature(item.value);
+    if (!item?.value) return;
+    if (tubeRoutes.has(item.value)) mindTheGap();
+    focusFeature(item.value);
+  });
+
+  // Klick auf eine Tube-Linie in der Karte (Orte liegen darüber und haben Vorrang)
+  viewElement.addEventListener("arcgisViewClick", async (event) => {
+    const { results } = await viewElement.hitTest(event.detail, { include: [placesLayer, routesLayer] });
+    const hit = results.find((result) => result.type === "graphic");
+    if (hit?.graphic.layer !== routesLayer) return;
+    const leg = legs[hit.graphic.attributes.OBJECTID - 1]?.leg; // OBJECTID = Index + 1
+    if (leg && isTube(leg.kind)) mindTheGap();
   });
 
   // Auswahl in der Karte ↔ Liste synchron halten
